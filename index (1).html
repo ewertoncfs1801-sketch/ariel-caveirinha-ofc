@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ariel Elite">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/qFf2W1M/19690.jpg">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#020617">
+
+    <title>Ariel Caveirinha | Elite Protocol</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        :root { --gold: #d4af37; --gold-dark: #b8860b; --black-rich: #020617; }
+        
+        /* Reset para Mobile iOS/Android */
+        * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--black-rich); 
+            color: #f8fafc; 
+            margin: 0; 
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            overflow-x: hidden; 
+        }
+
+        .font-luxury { font-family: 'Cinzel', serif; }
+        .premium-glass { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(25px); border: 1px solid rgba(212, 175, 55, 0.15); }
+        .bg-luxury-gradient { background: radial-gradient(circle at top right, #1e1b4b 0%, #020617 100%); }
+        .hidden { display: none; }
+
+        /* Botão Magnético de Alta Conversão */
+        .btn-magnetic {
+            background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #b8860b 100%);
+            color: #000; position: relative; overflow: hidden;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+            transition: transform 0.2s;
+        }
+        .btn-magnetic::after {
+            content: ""; position: absolute; top: -50%; left: -60%; width: 30%; height: 200%;
+            background: rgba(255, 255, 255, 0.5); transform: rotate(30deg); animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer { 0% { left: -60%; } 100% { left: 150%; } }
+        
+        /* Barra de Progresso Semanal */
+        .progress-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold)); width: 0%; transition: width 1s ease-in-out; }
+
+        .card-hover:active { transform: scale(0.96); transition: 0.1s; }
+        
+        /* Ajuste para telas notch (iPhone) */
+        header { padding-top: calc(1.5rem + env(safe-area-inset-top)); }
+        nav { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+    </style>
+</head>
+<body class="bg-luxury-gradient min-h-screen">
+
+    <section id="onboarding" class="fixed inset-0 z-[500] bg-slate-950 p-8 flex flex-col justify-center items-center">
+        <div class="mb-8 text-center animate-pulse">
+            <img src="https://i.ibb.co/qFf2W1M/19690.jpg" class="w-32 h-32 rounded-full border-2 border-[#d4af37] shadow-2xl mb-4 mx-auto object-cover">
+            <h1 class="font-luxury text-2xl tracking-[0.2em]">Ariel <span class="text-amber-500">Caveirinha</span></h1>
+            <p class="text-[9px] uppercase tracking-[0.5em] text-slate-500 mt-2">Protocolo de Elite</p>
+        </div>
+        <div class="w-full max-w-xs space-y-4">
+            <input type="text" id="reg-nome" placeholder="SEU NOME" class="w-full p-4 text-xs font-bold uppercase rounded-xl">
+            <div class="grid grid-cols-2 gap-4">
+                <input type="number" id="reg-peso" placeholder="PESO (KG)" class="p-4 text-xs font-bold rounded-xl">
+                <input type="number" id="reg-altura" placeholder="ALTURA (CM)" class="p-4 text-xs font-bold rounded-xl">
+            </div>
+            <button onclick="salvarCadastro()" class="w-full py-5 btn-magnetic rounded-xl font-luxury text-[10px] uppercase tracking-[0.2em] font-black">Ativar Acesso</button>
+        </div>
+    </section>
+
+    <main id="app-main" class="hidden pb-24">
+        <header class="p-6 premium-glass flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img id="user-avatar" class="w-12 h-12 rounded-full border-2 border-amber-500 shadow-lg object-cover" src="https://i.ibb.co/qFf2W1M/19690.jpg">
+                <div>
+                    <h2 id="display-nome" class="text-sm font-luxury">USUÁRIO</h2>
+                    <p class="text-[8px] text-amber-500 font-bold uppercase tracking-widest">Plano Ativo</p>
+                </div>
+            </div>
+            <div class="text-right" onclick="abrirTrophyRoom()">
+                <i data-lucide="trophy" class="text-amber-500 w-6 h-6 inline-block"></i>
+                <span id="trophy-count" class="block text-[10px] font-black">0</span>
+            </div>
+        </header>
+
+        <div class="p-4 space-y-6">
+            <div class="premium-glass p-5 rounded-3xl shadow-xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-[10px] font-luxury tracking-widest text-amber-500">Progresso Semanal</h3>
+                    <span id="ciclo-dia" class="text-[9px] font-black bg-white/5 px-3 py-1 rounded-full">DIA 1</span>
+                </div>
+                <div class="progress-bar mb-3">
+                    <div id="progresso-semana" class="progress-fill"></div>
+                </div>
+                <p id="motivado" class="text-[10px] text-slate-400 italic font-medium">"O único treino ruim é aquele que não aconteceu."</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <div onclick="abrirModulo('treino')" class="premium-glass p-5 rounded-2xl flex items-center justify-between card-hover">
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 bg-amber-500/10 rounded-xl text-amber-500"><i data-lucide="dumbbell"></i></div>
+                        <div>
+                            <h4 class="text-xs font-luxury">Treinos Elite 4K</h4>
+                            <p class="text-[8px] text-slate-500 uppercase">Acompanhamento por vídeo</p>
+                        </div>
+                    </div>
+                    <i data-lucide="lock-keyhole" class="w-4 text-slate-700"></i>
+                </div>
+
+                <div onclick="abrirModulo('dieta')" class="premium-glass p-5 rounded-2xl flex items-center justify-between card-hover">
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 bg-amber-500/10 rounded-xl text-amber-500"><i data-lucide="utensils"></i></div>
+                        <div>
+                            <h4 class="text-xs font-luxury">Gastronomia VIP</h4>
+                            <p class="text-[8px] text-slate-500 uppercase">Receitas de alta performance</p>
+                        </div>
+                    </div>
+                    <i data-lucide="lock-keyhole" class="w-4 text-slate-700"></i>
+                </div>
+            </div>
+
+            <div class="premium-glass p-6 rounded-3xl h-64 shadow-2xl">
+                <h3 class="text-[9px] font-luxury mb-4 opacity-50">Gráfico de Performance</h3>
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal-conteudo" class="fixed inset-0 z-[600] bg-slate-950 hidden overflow-y-auto p-6 animate-in slide-in-from-right">
+        <div class="flex justify-between items-center mb-8">
+            <h2 id="modal-titulo" class="font-luxury text-lg text-amber-500">MODULO</h2>
+            <button onclick="fecharModulo()" class="p-3 bg-white/5 rounded-full"><i data-lucide="arrow-left" class="w-5 h-5 text-amber-500"></i></button>
+        </div>
+        <div id="modal-body" class="space-y-6"></div>
+    </div>
+
+    <div id="paywall" class="fixed inset-0 z-[1000] bg-slate-950 hidden backdrop-blur-3xl p-8 flex flex-col justify-center items-center">
+        <div class="text-center mb-10">
+            <h2 class="font-luxury text-2xl text-white tracking-widest mb-4">LIBERAR <span class="text-amber-500">ACESSO</span></h2>
+            <p class="text-slate-400 text-[10px] uppercase tracking-widest max-w-xs leading-loose">Assine o protocolo completo para resultados reais.</p>
+        </div>
+        <div class="w-full max-w-sm premium-glass p-8 rounded-[3rem] text-center border-2 border-amber-500/30">
+            <h3 class="text-5xl font-black text-white mb-6">R$ 19,90</h3>
+            <a href="https://mpago.la/2nChxMk" target="_blank" class="w-full py-6 btn-magnetic rounded-2xl flex flex-col items-center justify-center font-luxury tracking-widest mb-6">
+                <span class="text-[12px] font-black uppercase">QUERO MEU ACESSO ELITE</span>
+            </a>
+            <p class="text-[8px] text-slate-500">Cartão, PIX ou Débito via Mercado Pago</p>
+        </div>
+        <button onclick="fecharPaywall()" class="mt-8 text-slate-600 text-[9px] font-black uppercase">Voltar</button>
+    </div>
+
+    <nav id="bottom-nav" class="hidden fixed bottom-0 w-full premium-glass border-t border-white/5 p-4 flex justify-around items-center z-[100]">
+        <i data-lucide="layout-grid" class="text-amber-500"></i>
+        <i data-lucide="flame" class="text-slate-600" onclick="abrirModulo('treino')"></i>
+        <i data-lucide="utensils" class="text-slate-600" onclick="abrirModulo('dieta')"></i>
+        <i data-lucide="crown" class="text-slate-600" onclick="abrirPaywall()"></i>
+    </nav>
+
+    <script>
+        let chart;
+        let userData = { nome: '', pesoHist: [], altura: 0, trofeus: 0, diaCiclo: 1 };
+        const IMG_OFFICIAL = "https://i.ibb.co/qFf2W1M/19690.jpg";
+
+        const frases = [
+            "Você é o seu único limite.",
+            "Luxo é ter o corpo que você sempre desejou.",
+            "A persistência é o caminho do êxito.",
+            "Não pare até se orgulhar."
+        ];
+
+        function salvarCadastro() {
+            const n = document.getElementById('reg-nome').value;
+            const p = document.getElementById('reg-peso').value;
+            const a = document.getElementById('reg-altura').value;
+            if(!n || !p || !a) return;
+
+            userData = { nome: n.toUpperCase(), pesoHist: [parseFloat(p)], altura: a, trofeus: 0, diaCiclo: 1 };
+            localStorage.setItem('ariel_pwa_v1', JSON.stringify(userData));
+            renderApp();
+        }
+
+        function renderApp() {
+            const saved = localStorage.getItem('ariel_pwa_v1');
+            if(!saved) return;
+            userData = JSON.parse(saved);
+
+            document.getElementById('onboarding').classList.add('hidden');
+            document.getElementById('app-main').classList.remove('hidden');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+
+            document.getElementById('display-nome').innerText = userData.nome;
+            document.getElementById('trophy-count').innerText = userData.trofeus;
+            document.getElementById('progresso-semana').style.width = (userData.diaCiclo / 7 * 100) + "%";
+            document.getElementById('ciclo-dia').innerText = "DIA " + userData.diaCiclo;
+            document.getElementById('motivado').innerText = `"${frases[Math.floor(Math.random() * frases.length)]}"`;
+            
+            initChart();
+            lucide.createIcons();
+        }
+
+        function abrirModulo(tipo) {
+            const modal = document.getElementById('modal-conteudo');
+            const body = document.getElementById('modal-body');
+            const titulo = document.getElementById('modal-titulo');
+            body.innerHTML = "";
+            modal.classList.remove('hidden');
+
+            if(tipo === 'treino') {
+                titulo.innerText = "TREINOS 4K";
+                body.innerHTML = `
+                    <div class="premium-glass rounded-3xl overflow-hidden mb-4">
+                        <video class="w-full aspect-video object-cover" controls poster="${IMG_OFFICIAL}">
+                            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                        </video>
+                        <div class="p-6">
+                            <h4 class="font-luxury text-sm text-amber-500">Membros Superiores - Ariel Caveirinha</h4>
+                            <p class="text-xs text-slate-400 mt-2">Siga cada movimento para máxima ativação muscular.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                titulo.innerText = "DIETAS VIP";
+                body.innerHTML = `
+                    <div class="premium-glass p-6 rounded-3xl">
+                        <h4 class="font-luxury text-sm text-amber-500 mb-4">Café da Manhã de Performance</h4>
+                        <ul class="text-xs text-slate-400 space-y-3">
+                            <li>• 4 Claras de Ovos + 1 Gema</li>
+                            <li>• 50g de Aveia em flocos</li>
+                            <li>• 1 Fruta (Frutas Vermelhas)</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function fecharModulo() { document.getElementById('modal-conteudo').classList.add('hidden'); }
+        function abrirPaywall() { document.getElementById('paywall').classList.remove('hidden'); }
+        function fecharPaywall() { document.getElementById('paywall').classList.add('hidden'); }
+
+        function initChart() {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            if(chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: userData.pesoHist.map((_, i) => i + 1),
+                    datasets: [{
+                        data: userData.pesoHist,
+                        borderColor: '#d4af37',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#d4af37',
+                        fill: true,
+                        backgroundColor: 'rgba(212, 175, 55, 0.05)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { color: '#475569', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { display: false }
+                    }
+                }
+            });
+        }
+
+        window.onload = renderApp;
+    </script>
+</body>
+</html>
